@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Highlands Coffee Analytics</title>
+  <meta name="description" content="Dashboard phân tích đánh giá khách hàng Highlands Coffee" />
+  <script src="https://unpkg.com/apexcharts"></script>
+  <style>
+    :root {
+      --primary:#B71C1C;--primary-d:#7F0000;--primary-l:#ef5350;
+      --accent:#FF8F00;--positive:#27AE60;--neutral:#F39C12;--negative:#E74C3C;
+      --bg:#F5F0EB;--surface:#FFFFFF;--surface-2:#FFF8F2;--surface-3:#F0E8E0;
+      --border:rgba(0,0,0,0.09);--border-p:rgba(183,28,28,0.3);
+      --text-1:#1A0A00;--text-2:rgba(26,10,0,0.62);--text-3:rgba(26,10,0,0.38);
+      --sidebar-bg:#B71C1C;--sidebar-act:rgba(255,255,255,0.18);
+      --shadow:0 4px 24px rgba(0,0,0,0.10);--shadow-p:0 0 24px rgba(183,28,28,0.12);
+      --TNR:'Times New Roman',Times,serif;
+    }
+    [data-theme="dark"]{
+      --bg:#0D0D0D;--surface:#161616;--surface-2:#1E1E1E;--surface-3:#252525;
+      --border:rgba(255,255,255,0.08);--border-p:rgba(183,28,28,0.4);
+      --text-1:#F5F0EB;--text-2:rgba(245,240,235,0.65);--text-3:rgba(245,240,235,0.38);
+      --sidebar-bg:#0A0A0A;--shadow:0 4px 24px rgba(0,0,0,0.5);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;font-size:17px}
+    body{font-family:var(--TNR);background:var(--bg);color:var(--text-1);min-height:100vh;transition:background .3s,color .3s}
+    ::-webkit-scrollbar{width:5px;height:5px}
+    ::-webkit-scrollbar-thumb{background:var(--primary);border-radius:3px}
+    #login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#7F0000 0%,#B71C1C 50%,#E53935 100%)}
+    .login-card{background:#fff;border-radius:20px;padding:2.8rem 2.5rem;width:100%;max-width:420px;box-shadow:0 30px 80px rgba(0,0,0,0.4);border-top:6px solid var(--primary)}
+    .login-logo{text-align:center;margin-bottom:1.5rem}
+    .login-logo .coffee-icon{font-size:0;margin-bottom:10px}
+    .login-logo h1{font-family:var(--TNR);color:var(--primary);font-size:1.7rem;font-weight:700;margin:.4rem 0 0;letter-spacing:.06em;text-transform:uppercase}
+    .login-logo p{color:#888;font-size:.9rem;margin-top:.3rem;font-style:italic}
+    .login-divider{border:none;border-top:1px solid #eee;margin:1.2rem 0}
+    .login-field{margin-bottom:1rem}
+    .login-field label{display:block;font-size:.9rem;font-weight:700;color:var(--text-1);margin-bottom:.4rem;text-align:left}
+    .login-input{width:100%;padding:11px 14px;border:1.5px solid #e0e0e0;border-radius:10px;font-family:var(--TNR);font-size:1rem;color:#1a0a00;transition:border-color .2s,box-shadow .2s;outline:none}
+    .login-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(183,28,28,.15)}
+    .login-btn{width:100%;padding:13px;background:var(--primary);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:var(--TNR);font-size:1.05rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;transition:background .2s,transform .15s;margin-top:.5rem}
+    .login-btn:hover{background:var(--primary-d);transform:translateY(-1px)}
+    .login-error{color:#c62828;background:#ffebee;border:1px solid #ffcdd2;border-radius:8px;padding:9px 13px;font-size:.9rem;margin-top:.8rem;display:none}
+    .login-error.show{display:block}
+    #app{display:none;min-height:100vh}
+    #sidebar{width:260px;min-width:260px;background:var(--sidebar-bg);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 0 20px;position:fixed;top:0;left:0;bottom:0;z-index:100}
+    .sidebar-logo{display:flex;flex-direction:column;align-items:center;padding:0 20px 20px;border-bottom:1px solid rgba(255,255,255,.15)}
+    .sidebar-logo .s-icon{margin-bottom:8px}
+    .sidebar-brand{font-family:var(--TNR);font-size:1rem;font-weight:700;color:#fff;text-align:center;letter-spacing:.08em;text-transform:uppercase}
+    .sidebar-sub{font-size:.75rem;color:rgba(255,255,255,.5);margin-top:2px}
+    .sidebar-user{margin:14px 16px 0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+    .user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#fff3,#fff5);border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;color:#fff;flex-shrink:0}
+    .user-info{flex:1;min-width:0}
+    .user-name{font-size:.85rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .role-badge{display:inline-block;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:10px;margin-top:2px}
+    .role-admin{background:rgba(255,255,255,.25);color:#fff}
+    .role-manager{background:rgba(255,143,0,.35);color:#ffe082}
+    .role-viewer{background:rgba(33,150,243,.3);color:#bbdefb}
+    .sidebar-section{font-size:.68rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.38);padding:18px 20px 6px;font-family:var(--TNR)}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:12px 18px;margin:2px 10px;border-radius:9px;cursor:pointer;transition:all .18s;color:rgba(255,255,255,.68);font-size:.97rem;font-weight:500;font-family:var(--TNR);position:relative;user-select:none}
+    .nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+    .nav-item.active{background:var(--sidebar-act);color:#fff;border:1px solid rgba(255,255,255,.22)}
+    .nav-item.active::before{content:'';position:absolute;left:-10px;top:50%;transform:translateY(-50%);width:3px;height:22px;background:#fff;border-radius:0 3px 3px 0}
+    .nav-item.locked{opacity:.4;cursor:not-allowed}
+    .nav-lock{font-size:.7rem;margin-left:auto;opacity:.6}
+    .sidebar-footer{margin-top:auto;padding:14px 20px;border-top:1px solid rgba(255,255,255,.12)}
+    .logout-btn{width:100%;padding:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:9px;color:rgba(255,255,255,.8);font-family:var(--TNR);font-size:.9rem;cursor:pointer;transition:all .18s}
+    .logout-btn:hover{background:rgba(255,255,255,.18);color:#fff}
+    .sidebar-meta{font-size:.72rem;color:rgba(255,255,255,.3);margin-top:8px;line-height:1.7;font-family:var(--TNR)}
+    #topbar{position:fixed;top:0;left:260px;right:0;height:62px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px;z-index:99}
+    .breadcrumb{font-size:.9rem;color:var(--text-3);font-family:var(--TNR)}
+    .topbar-right{display:flex;align-items:center;gap:10px}
+    .badge-data{font-size:.8rem;color:var(--positive);background:rgba(39,174,96,.1);border:1px solid rgba(39,174,96,.25);border-radius:20px;padding:4px 11px;font-family:var(--TNR)}
+    .theme-btn{width:36px;height:36px;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .18s}
+    .theme-btn:hover{background:var(--surface-3)}
+    #main{margin-left:260px;margin-top:62px;padding:30px 34px;min-height:calc(100vh - 62px)}
+    .page{display:none;animation:fadeIn .3s ease}
+    .page.active{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .page-header{margin-bottom:26px}
+    .page-header h1{font-family:var(--TNR);font-size:2.4rem;font-weight:700;color:var(--primary);border-bottom:3px solid var(--primary);padding-bottom:10px;display:inline-block}
+    .page-header p{color:var(--text-2);font-size:1rem;margin-top:7px}
+    .section-title{font-size:.88rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-2);margin-bottom:14px;font-family:var(--TNR);display:flex;align-items:center;gap:8px}
+    .section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+    .filter-bar{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:22px}
+    .filter-group{display:flex;align-items:center;gap:8px}
+    .filter-label{font-size:.9rem;font-weight:700;color:var(--text-3);font-family:var(--TNR)}
+    .filter-select{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;color:var(--text-1);font-family:var(--TNR);font-size:.95rem;padding:7px 13px;cursor:pointer;outline:none;transition:border-color .2s}
+    .filter-select:focus{border-color:var(--primary)}
+    .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:15px;margin-bottom:24px}
+    .kpi-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:24px}
+    .kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 18px;position:relative;overflow:hidden;transition:transform .22s,box-shadow .22s,border-color .22s}
+    .kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--primary),var(--accent));opacity:0;transition:opacity .22s}
+    .kpi-card:hover{transform:translateY(-3px);box-shadow:0 10px 32px rgba(183,28,28,.15);border-color:var(--border-p)}
+    .kpi-card:hover::before{opacity:1}
+    .kpi-value{font-family:var(--TNR);font-size:2rem;font-weight:700;color:var(--primary);line-height:1.1}
+    .kpi-label{font-size:.9rem;color:var(--text-2);margin-top:5px;font-family:var(--TNR)}
+    .kpi-trend{display:inline-flex;align-items:center;gap:3px;font-size:.78rem;margin-top:5px;padding:2px 8px;border-radius:10px;font-family:var(--TNR)}
+    .kpi-trend.up{color:var(--positive);background:rgba(39,174,96,.12)}
+    .kpi-trend.down{color:var(--negative);background:rgba(231,76,60,.12)}
+    .chart-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+    .chart-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 18px;transition:box-shadow .22s}
+    .chart-card:hover{box-shadow:var(--shadow-p)}
+    .chart-card-full{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 18px;margin-bottom:20px}
+    .chart-card-title{font-size:1rem;font-weight:700;color:var(--text-1);font-family:var(--TNR);margin-bottom:4px}
+    .chart-card-sub{font-size:.82rem;color:var(--text-3);font-family:var(--TNR)}
+    .chart-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+    .review-list{display:flex;flex-direction:column;gap:11px}
+    .review-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:15px 18px;display:flex;gap:14px;transition:border-color .18s,transform .18s}
+    .review-card:hover{border-color:var(--border-p);transform:translateX(3px)}
+    .review-avatar{width:38px;height:38px;min-width:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.88rem;color:#fff}
+    .review-content{flex:1;min-width:0}
+    .review-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:5px}
+    .review-name{font-size:.95rem;font-weight:700;color:var(--text-1);font-family:var(--TNR)}
+    .review-branch{font-size:.82rem;color:var(--text-3);font-family:var(--TNR)}
+    .stars{color:var(--accent);font-size:.9rem}
+    .sent-badge{font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:20px;font-family:var(--TNR)}
+    .sb-positive{color:var(--positive);background:rgba(39,174,96,.12);border:1px solid rgba(39,174,96,.25)}
+    .sb-neutral{color:var(--neutral);background:rgba(243,156,18,.12);border:1px solid rgba(243,156,18,.25)}
+    .sb-negative{color:var(--negative);background:rgba(231,76,60,.12);border:1px solid rgba(231,76,60,.25)}
+    .src-tag{font-size:.76rem;color:var(--text-3);background:var(--surface-2);border:1px solid var(--border);padding:1px 7px;border-radius:10px;font-family:var(--TNR)}
+    .review-text{font-size:.97rem;color:var(--text-2);line-height:1.65;border-left:3px solid var(--border-p);padding-left:11px;margin-top:5px;font-style:italic;font-family:var(--TNR)}
+    .review-date{font-size:.82rem;color:var(--text-3);margin-top:5px;font-family:var(--TNR)}
+    .tabs-bar{display:flex;gap:4px;background:var(--surface-2);border-radius:9px;padding:4px;margin-bottom:14px;width:fit-content}
+    .tab-btn{padding:8px 18px;border-radius:7px;cursor:pointer;font-size:.93rem;font-weight:700;color:var(--text-2);border:none;background:transparent;font-family:var(--TNR);transition:all .18s}
+    .tab-btn.active{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(183,28,28,.35)}
+    .tab-btn:hover:not(.active){color:var(--text-1);background:var(--surface-3)}
+    .tab-panel{display:none}
+    .tab-panel.active{display:block;animation:fadeIn .22s ease}
+    .podium-wrap{display:flex;align-items:flex-end;justify-content:center;gap:14px;padding:24px 0 0;min-height:240px}
+    .podium-item{display:flex;flex-direction:column;align-items:center;animation:podRise .7s ease-out both}
+    .podium-item:nth-child(1){animation-delay:.2s}
+    .podium-item:nth-child(2){animation-delay:0s}
+    .podium-item:nth-child(3){animation-delay:.4s}
+    @keyframes podRise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+    .podium-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:15px;text-align:center;width:200px}
+    .podium-card-1{border-color:var(--accent);box-shadow:0 0 28px rgba(255,143,0,.2)}
+    .podium-medal{font-size:2.2rem}
+    .podium-name{font-size:.93rem;font-weight:700;color:var(--text-1);margin:7px 0 3px;line-height:1.3;font-family:var(--TNR)}
+    .podium-city{font-size:.8rem;color:var(--text-3);font-family:var(--TNR)}
+    .podium-score{font-family:var(--TNR);font-size:1.5rem;font-weight:700;color:var(--primary);margin:7px 0 3px}
+    .podium-score-1{color:var(--accent)}
+    .podium-meta{font-size:.82rem;color:var(--text-3);font-family:var(--TNR)}
+    .podium-bar{width:200px;border-radius:8px 8px 0 0;margin-top:10px}
+    .pb-1{height:110px;background:linear-gradient(to top,#FFB300,#FF8F00);opacity:.35}
+    .pb-2{height:80px;background:linear-gradient(to top,#bbb,#e0e0e0);opacity:.25}
+    .pb-3{height:55px;background:linear-gradient(to top,#CD7F32,#DEB887);opacity:.25}
+    .data-table{width:100%;border-collapse:collapse}
+    .data-table th{font-size:.85rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);padding:11px 15px;text-align:left;border-bottom:1px solid var(--border);font-family:var(--TNR)}
+    .data-table td{font-size:.93rem;color:var(--text-2);padding:12px 15px;border-bottom:1px solid var(--border);font-family:var(--TNR)}
+    .data-table tr:last-child td{border-bottom:none}
+    .data-table tr:hover td{background:var(--surface-2);color:var(--text-1)}
+    .t-rank{font-weight:700;color:var(--primary)}
+    .t-name{font-weight:700;color:var(--text-1)}
+    .prog-bar{width:80px;height:6px;background:var(--surface-3);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}
+    .prog-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:3px}
+    .heatmap-table{width:100%;border-collapse:collapse}
+    .heatmap-table th,.heatmap-table td{padding:11px 15px;text-align:center;font-size:.93rem;border:1px solid var(--border);font-family:var(--TNR)}
+    .heatmap-table th{background:var(--surface-2);font-weight:700;color:var(--text-2)}
+    .heatmap-table td:first-child{text-align:left;font-weight:700;color:var(--text-1)}
+    .info-box{background:var(--surface-2);border-left:4px solid var(--primary);border-radius:8px;padding:11px 16px;margin-bottom:18px;font-size:.97rem;font-family:var(--TNR);color:var(--text-2)}
+    .admin-tabs{display:flex;gap:4px;background:var(--surface-2);border-radius:9px;padding:4px;margin-bottom:18px;width:fit-content}
+    .user-table{width:100%;border-collapse:collapse}
+    .user-table th{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);padding:10px 14px;border-bottom:2px solid var(--border);font-family:var(--TNR)}
+    .user-table td{font-size:.93rem;padding:11px 14px;border-bottom:1px solid var(--border);font-family:var(--TNR);color:var(--text-2)}
+    .user-table tr:hover td{background:var(--surface-2)}
+    .role-pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.78rem;font-weight:700}
+    .rp-admin{background:#ffebee;color:#c62828}
+    .rp-manager{background:#fff3e0;color:#e65100}
+    .rp-viewer{background:#e3f2fd;color:#1565c0}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .form-field label{display:block;font-size:.88rem;font-weight:700;color:var(--text-2);margin-bottom:5px;font-family:var(--TNR)}
+    .form-input,.form-select-native{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--TNR);font-size:.95rem;color:var(--text-1);background:var(--surface);transition:border-color .18s;outline:none}
+    .form-input:focus,.form-select-native:focus{border-color:var(--primary)}
+    .form-btn{padding:10px 22px;background:var(--primary);color:#fff;border:none;border-radius:9px;font-family:var(--TNR);font-size:.97rem;font-weight:700;cursor:pointer;transition:background .18s}
+    .form-btn:hover{background:var(--primary-d)}
+    .export-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+    .dl-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center}
+    .dl-card h4{font-size:1rem;font-weight:700;color:var(--text-1);font-family:var(--TNR);margin-bottom:8px}
+    .dl-card p{font-size:.85rem;color:var(--text-3);margin-bottom:14px;font-family:var(--TNR)}
+    .dl-btn{display:inline-block;padding:10px 20px;background:var(--primary);color:#fff;border-radius:9px;font-family:var(--TNR);font-size:.93rem;font-weight:700;cursor:pointer;border:none;transition:background .18s;width:100%}
+    .dl-btn:hover{background:var(--primary-d)}
+    .dl-btn-outline{background:transparent;color:var(--primary);border:2px solid var(--primary)}
+    .dl-btn-outline:hover{background:var(--primary);color:#fff}
+    .access-denied{text-align:center;padding:60px 20px}
+    .access-denied .icon{font-size:4rem;margin-bottom:16px}
+    .access-denied h2{font-family:var(--TNR);font-size:1.6rem;color:var(--primary);margin-bottom:8px}
+    .access-denied p{color:var(--text-2);font-family:var(--TNR)}
+    .divider{height:1px;background:var(--border);margin:22px 0}
+    .mb-4{margin-bottom:16px}
+    .mb-6{margin-bottom:22px}
+    @media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:768px){#sidebar{transform:translateX(-100%)}#main{margin-left:0}#topbar{left:0}.kpi-grid,.kpi-grid-4{grid-template-columns:repeat(2,1fr)}.chart-grid-2{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="coffee-icon"><img src="logo.png" style="width:80px;height:80px;object-fit:cover;border-radius:12px"/></div>
+      <h1>Highlands Coffee</h1>
+      <p>Hệ thống Phân tích Review &amp; Sentiment</p>
+    </div>
+    <hr class="login-divider"/>
+    <div class="login-field">
+      <label for="inp-user">Tên đăng nhập</label>
+      <input id="inp-user" class="login-input" type="text" placeholder="Nhập username..." autocomplete="username"/>
+    </div>
+    <div class="login-field">
+      <label for="inp-pass">Mật khẩu</label>
+      <input id="inp-pass" class="login-input" type="password" placeholder="Nhập mật khẩu..." autocomplete="current-password"/>
+    </div>
+    <button class="login-btn" onclick="doLogin()">Đăng nhập</button>
+    <div id="login-error" class="login-error">Sai tên đăng nhập hoặc mật khẩu.</div>
+  </div>
+</div>
+<!-- APP -->
+<div id="app">
+  <nav id="sidebar" aria-label="Navigation">
+    <div class="sidebar-logo">
+      <div class="s-icon"><img src="logo.png" style="width:60px;height:60px;object-fit:cover;border-radius:10px"/></div>
+      <div class="sidebar-brand">Highlands Coffee</div>
+      <div class="sidebar-sub">Analytics Dashboard</div>
+    </div>
+    <div class="sidebar-user" id="sidebar-user">
+      <div class="user-avatar" id="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="user-name">Admin</div>
+        <span class="role-badge role-admin" id="role-badge">Admin</span>
+      </div>
+    </div>
+    <div class="sidebar-section">Menu</div>
+    <div class="nav-item active" id="nav-overview" onclick="navigate('overview',this)"> Tổng quan</div>
+    <div class="nav-item" id="nav-branch" onclick="navigate('branch',this)"> Phân tích chi nhánh</div>
+    <div class="nav-item" id="nav-sentiment" onclick="navigate('sentiment',this)"> Sentiment Deep-dive</div>
+    <div class="nav-item" id="nav-ranking" onclick="navigate('ranking',this)">Bảng xếp hạng</div>
+    <div class="nav-item" id="nav-export" onclick="navigate('export',this)">
+       Xuất báo cáo
+      <span class="nav-lock" id="lock-export" title="Yêu cầu Manager+">🔒</span>
+    </div>
+    <div class="nav-item" id="nav-admin" onclick="navigate('admin',this)">
+      Quản trị hệ thống
+      <span class="nav-lock" id="lock-admin" title="Yêu cầu Admin">🔒</span>
+    </div>
+    <div class="sidebar-section">DSS</div>
+    <div class="nav-item" id="nav-dss" onclick="navigate('dss',this)"> Decision Support</div>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="doLogout()">Đăng xuất</button>
+      <div class="sidebar-meta">Foody.vn · Google Maps<br/>Cập nhật: 2026</div>
+    </div>
+  </nav>
+  <header id="topbar">
+    <span class="breadcrumb">Highlands Coffee › <span id="topbar-page">Tổng quan</span></span>
+    <div class="topbar-right">
+      <div class="badge-data" id="badge-data">Dữ liệu 2026</div>
+      <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Đổi giao diện">☀️</button>
+    </div>
+  </header>
+  <main id="main">
+    <section id="page-overview" class="page active">
+      <div class="page-header">
+        <h1>Tổng quan</h1>
+        <p>Toàn cảnh dữ liệu đánh giá từ Foody.vn và Google Maps — <span id="ov-total-label"></span></p>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-group"><span class="filter-label">Thành phố</span>
+          <select class="filter-select" id="ov-city" onchange="applyOvFilter()"><option value="all">Tất cả</option></select>
+        </div>
+        <div class="filter-group"><span class="filter-label">Nguồn dữ liệu</span>
+          <select class="filter-select" id="ov-src" onchange="applyOvFilter()">
+            <option value="all">Tất cả</option>
+            <option value="foody">Foody.vn</option>
+            <option value="gmaps">Google Maps</option>
+          </select>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-value" id="kpi-total">—</div><div class="kpi-label">Tổng Reviews</div><div class="kpi-trend up">↑ Multi-channel</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-branch">—</div><div class="kpi-label">Chi nhánh</div><div class="kpi-trend up">↑ Toàn quốc</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-city">—</div><div class="kpi-label">Thành phố</div><div class="kpi-trend up">↑ 6 tỉnh thành</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-rating">—</div><div class="kpi-label">Avg Rating</div><div class="kpi-trend down">↓ Cần cải thiện</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="kpi-pos">—</div><div class="kpi-label">Positive Rate</div><div class="kpi-trend up">↑ Tốt</div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="chart-grid-2">
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Phân bố Rating</div><div class="chart-card-sub">Theo số sao đánh giá</div></div></div><div id="c-rating-dist"></div></div>
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Tỷ lệ Sentiment</div><div class="chart-card-sub">Phân tích cảm xúc review</div></div></div><div id="c-sent-pie"></div></div>
+      </div>
+      <div class="chart-card-full"><div class="chart-card-header"><div><div class="chart-card-title">Reviews theo thành phố</div><div class="chart-card-sub">Số lượng và tỷ lệ sentiment</div></div></div><div id="c-city-bar"></div></div>
+      <div class="chart-grid-2">
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Rating trung bình theo nguồn</div></div></div><div id="c-src-rating"></div></div>
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Số lượng review theo nguồn</div></div></div><div id="c-src-count"></div></div>
+      </div>
+    </section>
+    <section id="page-branch" class="page">
+      <div class="page-header"><h1>Phân tích chi nhánh</h1><p>Chọn một chi nhánh để xem phân tích chi tiết</p></div>
+      <select class="filter-select" style="width:100%;margin-bottom:16px;padding:12px 15px;font-size:1rem" id="branch-sel" onchange="updateBranchPage()"></select>
+      <div id="b-addr" style="display:inline-flex;align-items:center;gap:6px;font-size:.93rem;color:var(--text-2);background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:7px 14px;margin-bottom:18px;font-family:var(--TNR)">📍 —</div>
+      <div class="kpi-grid-4">
+        <div class="kpi-card"><div class="kpi-value" id="b-total">—</div><div class="kpi-label">Tổng Reviews</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="b-avg">—</div><div class="kpi-label">Avg Rating</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="b-pos">—</div><div class="kpi-label">Positive</div></div>
+        <div class="kpi-card"><div class="kpi-value" id="b-neg">—</div><div class="kpi-label">Negative</div></div>
+      </div>
+      <div class="chart-grid-2">
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Phân bố Rating</div></div></div><div id="c-b-rating"></div></div>
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Sentiment</div></div></div><div id="c-b-sent"></div></div>
+      </div>
+      <div class="chart-card-full mb-6">
+        <div class="chart-card-header"><div><div class="chart-card-title">Danh sách Review</div></div></div>
+        <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
+          <button class="tab-btn active" onclick="filterBR('all',this)">Tất cả</button>
+          <button class="tab-btn" onclick="filterBR('positive',this)">Positive</button>
+          <button class="tab-btn" onclick="filterBR('neutral',this)">Neutral</button>
+          <button class="tab-btn" onclick="filterBR('negative',this)">Negative</button>
+        </div>
+        <div id="b-review-list" class="review-list"></div>
+      </div>
+    </section>
+    <section id="page-sentiment" class="page">
+      <div class="page-header"><h1>Phân tích Sentiment</h1><p>Phân tích cảm xúc khách hàng theo thành phố, nguồn và chi nhánh</p></div>
+      <div class="chart-grid-2">
+        <div class="chart-card">
+          <div class="chart-card-header"><div><div class="chart-card-title">Heatmap: Thành phố × Sentiment (%)</div><div class="chart-card-sub">Màu đậm = tỷ lệ cao</div></div></div>
+          <table class="heatmap-table"><thead><tr><th>Thành phố</th><th>Positive</th><th>Neutral</th><th>Negative</th></tr></thead><tbody id="heatmap-body"></tbody></table>
+        </div>
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Rating vs Sentiment Score</div><div class="chart-card-sub">Scatter plot theo từng review</div></div></div><div id="c-scatter"></div></div>
+      </div>
+      <div class="chart-card-full"><div class="chart-card-header"><div><div class="chart-card-title">Sentiment theo chi nhánh — Top 20 (%)</div><div class="chart-card-sub">100% Stacked Bar</div></div></div><div id="c-branch-sent"></div></div>
+      <div class="chart-card-full">
+        <div class="chart-card-header"><div><div class="chart-card-title">Review mẫu theo nhãn</div></div></div>
+        <div class="tabs-bar">
+          <button class="tab-btn active" onclick="switchSentTab('positive',this)">Positive</button>
+          <button class="tab-btn" onclick="switchSentTab('neutral',this)">Neutral</button>
+          <button class="tab-btn" onclick="switchSentTab('negative',this)">Negative</button>
+        </div>
+        <div id="st-positive" class="tab-panel active"><div id="sr-positive" class="review-list"></div></div>
+        <div id="st-neutral" class="tab-panel"><div id="sr-neutral" class="review-list"></div></div>
+        <div id="st-negative" class="tab-panel"><div id="sr-negative" class="review-list"></div></div>
+      </div>
+    </section>
+    <section id="page-ranking" class="page">
+      <div class="page-header"><h1>Bảng xếp hạng chi nhánh</h1><p>Xếp hạng tổng hợp: Bayesian Rating × Sentiment × Phổ biến × Gần đây</p></div>
+      <div class="filter-bar">
+        <div class="filter-group"><span class="filter-label">Thành phố</span>
+          <select class="filter-select" id="rk-city" onchange="applyRankFilter()"><option value="all">Tất cả</option></select>
+        </div>
+      </div>
+      <div class="section-title">Top 3 Chi nhánh</div>
+      <div class="podium-wrap" id="podium-wrap"></div>
+      <div class="divider"></div>
+      <div class="section-title">Bảng xếp hạng đầy đủ</div>
+      <div class="chart-card-full mb-6">
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Chi nhánh</th><th>Thành phố</th><th>Reviews</th><th>Avg ★</th><th>Bayes ★</th><th>Positive%</th><th>Negative%</th><th>Score</th></tr></thead>
+          <tbody id="rk-tbody"></tbody>
+        </table>
+      </div>
+      <div class="chart-grid-2">
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Top 20 — Weighted Score</div></div></div><div id="c-score-bar"></div></div>
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Radar: Top 3 đa chiều</div><div class="chart-card-sub">Rating · Sentiment · Phổ biến · Gần đây</div></div></div><div id="c-radar"></div></div>
+      </div>
+    </section>
+    <section id="page-export" class="page">
+      <div class="page-header"><h1>Xuất báo cáo</h1><p>Tải xuống dữ liệu reviews và xếp hạng</p></div>
+      <div id="export-content">
+        <div class="info-box">Chọn bộ lọc rồi nhấn tải xuống. Hỗ trợ định dạng <strong>CSV</strong>.</div>
+        <div class="filter-bar">
+          <div class="filter-group"><span class="filter-label">Thành phố</span>
+            <select class="filter-select" id="exp-city"><option value="all">Tất cả</option></select>
+          </div>
+          <div class="filter-group"><span class="filter-label">Nguồn</span>
+            <select class="filter-select" id="exp-src">
+              <option value="all">Tất cả</option>
+              <option value="foody">Foody.vn</option>
+              <option value="gmaps">Google Maps</option>
+            </select>
+          </div>
+          <div class="filter-group"><span class="filter-label">Sentiment</span>
+            <select class="filter-select" id="exp-sent">
+              <option value="all">Tất cả</option>
+              <option value="positive">Positive</option>
+              <option value="neutral">Neutral</option>
+              <option value="negative">Negative</option>
+            </select>
+          </div>
+          <button class="form-btn" onclick="updateExportPreview()">Lọc</button>
+        </div>
+        <div class="info-box" id="exp-count" style="color:var(--primary)">Dữ liệu sau lọc: <strong>—</strong> reviews</div>
+        <div class="export-btns">
+          <div class="dl-card"><h4>Reviews — CSV</h4><p>Toàn bộ reviews đã lọc</p><button class="dl-btn" onclick="downloadCSV('reviews')">Tải xuống CSV Reviews</button></div>
+          <div class="dl-card"><h4>Ranking — CSV</h4><p>Bảng xếp hạng chi nhánh</p><button class="dl-btn dl-btn-outline" onclick="downloadCSV('ranking')">Tải xuống CSV Ranking</button></div>
+          <div class="dl-card"><h4>Tất cả — CSV</h4><p>Reviews + Ranking gộp</p><button class="dl-btn" onclick="downloadCSV('all')">Tải xuống tất cả</button></div>
+        </div>
+        <div class="divider"></div>
+        <div class="section-title">Xem trước (50 dòng đầu)</div>
+        <div class="chart-card-full"><div id="exp-preview"></div></div>
+      </div>
+      <div id="export-denied" class="access-denied" style="display:none">
+        <div class="icon"></div><h2>Không có quyền truy cập</h2>
+        <p>Trang này yêu cầu quyền <strong>Manager</strong> hoặc <strong>Admin</strong>.</p>
+      </div>
+    </section>
+    <section id="page-admin" class="page">
+      <div class="page-header"><h1>Quản trị hệ thống</h1><p>Quản lý người dùng và dữ liệu</p></div>
+      <div id="admin-content">
+        <div id="admin-userinfo" class="info-box"></div>
+        <div class="admin-tabs">
+          <button class="tab-btn active" onclick="switchAdminTab('users',this)">Quản lý Users</button>
+          <button class="tab-btn" onclick="switchAdminTab('data',this)">Dữ liệu hệ thống</button>
+        </div>
+        <div id="at-users" class="tab-panel active">
+          <div class="chart-card-full mb-6">
+            <table class="user-table"><thead><tr><th>Username</th><th>Họ tên</th><th>Email</th><th>Role</th></tr></thead><tbody id="user-tbody"></tbody></table>
+          </div>
+          <div class="chart-card-full">
+            <div class="chart-card-title" style="margin-bottom:16px">Thêm User Mới</div>
+            <div class="form-grid">
+              <div class="form-field"><label>Username</label><input class="form-input" id="nu-user" placeholder="username"/></div>
+              <div class="form-field"><label>Họ tên</label><input class="form-input" id="nu-name" placeholder="Họ và tên"/></div>
+              <div class="form-field"><label>Mật khẩu</label><input class="form-input" type="password" id="nu-pass" placeholder="Mật khẩu"/></div>
+              <div class="form-field"><label>Email</label><input class="form-input" id="nu-email" placeholder="email@highlands.vn"/></div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:12px;align-items:center">
+              <select class="form-select-native" id="nu-role" style="width:auto;padding:9px 14px">
+                <option value="viewer">Viewer</option>
+                <option value="manager">Manager</option>
+                <option value="admin">Admin</option>
+              </select>
+              <button class="form-btn" onclick="addUser()">Thêm User</button>
+            </div>
+            <div id="add-user-msg" style="margin-top:10px;font-family:var(--TNR);font-size:.9rem"></div>
+          </div>
+        </div>
+        <div id="at-data" class="tab-panel">
+          <div class="kpi-grid-4">
+            <div class="kpi-card"><div class="kpi-value" id="adm-total">—</div><div class="kpi-label">Tổng Reviews</div></div>
+            <div class="kpi-card"><div class="kpi-value" id="adm-branch">—</div><div class="kpi-label">Chi nhánh</div></div>
+            <div class="kpi-card"><div class="kpi-value" id="adm-city">—</div><div class="kpi-label">Thành phố</div></div>
+            <div class="kpi-card"><div class="kpi-value">2</div><div class="kpi-label">Nguồn dữ liệu</div></div>
+          </div>
+          <div class="chart-grid-2">
+            <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Reviews theo thành phố</div></div></div><div id="c-admin-city"></div></div>
+            <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Reviews theo nguồn</div></div></div><div id="c-admin-src"></div></div>
+          </div>
+        </div>
+      </div>
+      <div id="admin-denied" class="access-denied" style="display:none">
+        <div class="icon"></div><h2>Không có quyền truy cập</h2>
+        <p>Trang này chỉ dành cho <strong>Admin</strong>.</p>
+      </div>
+    </section>
+    <!-- ===================== DSS PAGE ===================== -->
+    <section id="page-dss" class="page">
+      <div class="page-header">
+        <h1>Decision Support System</h1>
+        <p>Hệ thống hỗ trợ quyết định: Alert · AI Insight · What-If Simulation</p>
+      </div>
+      <div class="tabs-bar" style="margin-bottom:22px">
+        <button class="tab-btn active" id="dss-tab-alert"   onclick="switchDssTab('alert',this)">🚨 Alert System</button>
+        <button class="tab-btn"        id="dss-tab-insight" onclick="switchDssTab('insight',this)">🤖 AI Insight</button>
+        <button class="tab-btn"        id="dss-tab-whatsif" onclick="switchDssTab('whatsif',this)">🔮 What-If Sim</button>
+      </div>
+      <div id="dss-pane-alert">
+        <div class="kpi-grid-4" id="dss-alert-summary" style="margin-bottom:18px"></div>
+        <div class="filter-bar" style="margin-bottom:16px">
+          <div class="filter-group"><span class="filter-label">Lọc mức độ</span>
+            <select class="filter-select" id="alert-filter" onchange="dssAlertFilter(this.value)">
+              <option value="all">Tất cả</option>
+              <option value="critical">🔴 Critical</option>
+              <option value="warning">🟡 Warning</option>
+            </select>
+          </div>
+          <button class="form-btn" style="margin-left:auto" onclick="dssExportAlerts()">Xuất CSV</button>
+          <button class="form-btn" style="background:var(--surface-3);color:var(--text-1);border:1px solid var(--border);margin-left:8px" onclick="dssRenderAlerts()">↻ Refresh</button>
+        </div>
+        <div id="dss-alert-list"></div>
+      </div>
+      <div id="dss-pane-insight" style="display:none">
+        <div class="chart-card-full" style="margin-bottom:18px">
+          <div class="chart-card-title" style="margin-bottom:16px">Cấu hình phân tích</div>
+          <!-- API Key row -->
+          <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)">
+            <div class="form-field" style="margin-bottom:0">
+              <label>🔑 Anthropic API Key</label>
+              <input class="form-input" type="password" id="insight-apikey" placeholder="sk-ant-api03-..." autocomplete="off"
+                style="font-family:monospace;font-size:.88rem;letter-spacing:.05em"
+                oninput="dssApiKeySave(this.value)"/>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;padding-bottom:1px">
+              <button class="form-btn" style="padding:9px 16px;background:var(--surface-3);color:var(--text-1);border:1px solid var(--border);font-size:.85rem" onclick="dssApiKeyToggle()">👁 Hiện/Ẩn</button>
+            </div>
+          </div>
+          <!-- Analysis controls -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:14px;align-items:end">
+            <div class="form-field">
+              <label>Chi nhánh</label>
+              <select class="form-select-native" id="insight-branch"><option value="">-- Toàn hệ thống --</option></select>
+            </div>
+            <div class="form-field">
+              <label>Loại phân tích</label>
+              <select class="form-select-native" id="insight-type">
+                <option value="full">Đầy đủ</option>
+                <option value="summary">Tóm tắt tổng quan</option>
+                <option value="pattern">Pattern &amp; xu hướng</option>
+                <option value="action">Gợi ý hành động</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Số reviews gửi AI (max)</label>
+              <input class="form-input" type="number" id="insight-limit" value="50" min="10" max="200"/>
+            </div>
+            <button class="form-btn" onclick="dssRunInsight()" id="insight-run-btn">🔍 Phân tích</button>
+          </div>
+        </div>
+        <div class="chart-card-full" id="insight-output">
+          <div style="text-align:center;padding:40px;color:var(--text-3)">
+            <div style="font-size:2.5rem;margin-bottom:12px">🧠</div>
+            <p>Chọn chi nhánh và loại phân tích, sau đó nhấn <strong>Phân tích</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <div id="dss-pane-whatsif" style="display:none">
+        <div style="display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start">
+          <div class="chart-card-full" style="margin-bottom:0">
+            <div class="chart-card-title" style="margin-bottom:16px">📌 Kịch bản mô phỏng</div>
+            <div class="form-field" style="margin-bottom:12px">
+              <label>Chi nhánh mục tiêu</label>
+              <select class="form-select-native" id="sim-branch" onchange="dssSimUpdateStats()"></select>
+            </div>
+            <div id="sim-cur-stats" style="background:var(--surface-2);border-radius:8px;padding:12px;margin-bottom:14px;font-size:.88rem;color:var(--text-2)">Chọn chi nhánh để xem thống kê hiện tại</div>
+            <div class="form-field" style="margin-bottom:10px">
+              <label>Tăng Positive thêm: <strong id="sim-pos-lbl" style="color:var(--positive)">+10%</strong></label>
+              <input type="range" style="width:100%;accent-color:var(--primary)" id="sim-pos" min="0" max="60" value="10" oninput="document.getElementById('sim-pos-lbl').textContent='+'+this.value+'%'">
+            </div>
+            <div class="form-field" style="margin-bottom:10px">
+              <label>Giảm Negative: <strong id="sim-neg-lbl" style="color:var(--negative)">-5%</strong></label>
+              <input type="range" style="width:100%;accent-color:var(--primary)" id="sim-neg" min="0" max="40" value="5" oninput="document.getElementById('sim-neg-lbl').textContent='-'+this.value+'%'">
+            </div>
+            <div class="form-field" style="margin-bottom:14px">
+              <label>Cải thiện Rating: <strong id="sim-rat-lbl" style="color:var(--accent)">+0.3★</strong></label>
+              <input type="range" style="width:100%;accent-color:var(--primary)" id="sim-rat" min="0" max="20" value="3" oninput="document.getElementById('sim-rat-lbl').textContent='+('+(this.value/10).toFixed(1)+')★'">
+            </div>
+            <button class="form-btn" style="width:100%;margin-bottom:8px" onclick="dssRunSim()">▶ Chạy Simulation</button>
+            <button class="form-btn" style="width:100%;background:var(--surface-3);color:var(--text-1);border:1px solid var(--border)" onclick="dssRunBatch()">📊 Đa kịch bản</button>
+          </div>
+          <div class="chart-card-full" style="margin-bottom:0;min-height:420px" id="sim-output">
+            <div style="text-align:center;padding:40px;color:var(--text-3)">
+              <div style="font-size:2.5rem;margin-bottom:12px">🔮</div>
+              <p>Chọn chi nhánh và điều chỉnh thông số để xem tác động lên ranking.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="data_fixed.js"></script>
+<script>
+const USERS_DB=[
+  {username:'admin',  password:'admin123',  role:'admin',  full_name:'Nguyen Quan Tri', email:'admin@highlands.vn'},
+  {username:'manager',password:'manager123',role:'manager',full_name:'Tran Quan Ly',     email:'manager@highlands.vn'},
+  {username:'viewer', password:'viewer123', role:'viewer', full_name:'Le Xem Bao Cao',   email:'viewer@highlands.vn'},
+];
+let runtimeUsers=JSON.parse(localStorage.getItem('hc_users')||'[]');
+const PERMISSIONS={
+  admin:  ['overview','branch','sentiment','ranking','export','admin'],
+  manager:['overview','branch','sentiment','ranking','export'],
+  viewer: ['overview','branch','sentiment','ranking'],
+};
+let currentUser=null;
+function allUsers(){return[...USERS_DB,...runtimeUsers];}
+function doLogin(){
+  const u=document.getElementById('inp-user').value.trim();
+  const p=document.getElementById('inp-pass').value.trim();
+  const found=allUsers().find(x=>x.username===u&&x.password===p);
+  if(found){
+    currentUser=found;
+    document.getElementById('login-error').classList.remove('show');
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    setupSidebar();
+    initOverviewCharts();
+    updateBranchPage();
+  }else{
+    document.getElementById('login-error').classList.add('show');
+  }
+}
+document.getElementById('inp-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('inp-user').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+function doLogout(){
+  currentUser=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('inp-user').value='';
+  document.getElementById('inp-pass').value='';
+  navigate('overview',document.getElementById('nav-overview'));
+}
+function hasPermission(page){
+  if(!currentUser)return false;
+  return(PERMISSIONS[currentUser.role]||[]).includes(page);
+}
+function setupSidebar(){
+  const r=currentUser.role;
+  document.getElementById('user-avatar').textContent=currentUser.full_name.split(' ').slice(-1)[0][0].toUpperCase();
+  document.getElementById('user-name').textContent=currentUser.full_name;
+  const rb=document.getElementById('role-badge');
+  rb.textContent={admin:'Admin',manager:'Manager',viewer:'Viewer'}[r];
+  rb.className='role-badge role-'+r;
+  const lockExport=document.getElementById('lock-export');
+  const lockAdmin=document.getElementById('lock-admin');
+  if(hasPermission('export')){lockExport.style.display='none';document.getElementById('nav-export').classList.remove('locked');}
+  else{lockExport.style.display='inline';document.getElementById('nav-export').classList.add('locked');}
+  if(hasPermission('admin')){lockAdmin.style.display='none';document.getElementById('nav-admin').classList.remove('locked');}
+  else{lockAdmin.style.display='inline';document.getElementById('nav-admin').classList.add('locked');}
+  renderUserTable();
+  document.getElementById('admin-userinfo').innerHTML=
+    'Dang nhap voi quyen <strong style="color:var(--primary)">'+rb.textContent+'</strong> - '+currentUser.full_name+' ('+currentUser.email+')';
+  const cities=DATA_STATS.cities;
+  const cityOpts='<option value="all">Tat ca</option>'+cities.map(c=>'<option value="'+c+'">'+c+'</option>').join('');
+  ['ov-city','rk-city','exp-city'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.innerHTML=cityOpts;
+  });
+  document.getElementById('branch-sel').innerHTML=
+    BRANCHES_META.map((b,i)=>'<option value="'+i+'">'+b.name+' - '+b.city+'</option>').join('');
+}
+const PAGE_NAMES={overview:'Tong quan',branch:'Phan tich chi nhanh',sentiment:'Phan tich Sentiment',ranking:'Bang xep hang',export:'Xuat bao cao',admin:'Quan tri he thong',dss:'Decision Support System'};
+function navigate(page,el){
+  if(el&&el.classList.contains('locked'))return;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(el)el.classList.add('active');
+  document.getElementById('topbar-page').textContent=PAGE_NAMES[page];
+  if(page==='export'){
+    const ok=hasPermission('export');
+    document.getElementById('export-content').style.display=ok?'block':'none';
+    document.getElementById('export-denied').style.display=ok?'none':'flex';
+    if(ok)updateExportPreview();
+  }
+  if(page==='admin'){
+    const ok=hasPermission('admin');
+    document.getElementById('admin-content').style.display=ok?'block':'none';
+    document.getElementById('admin-denied').style.display=ok?'none':'flex';
+    if(ok)renderAdminCharts();
+  }
+  if(page==='sentiment')renderSentimentPage();
+  if(page==='ranking')renderRankingPage();
+  if(page==='branch')updateBranchPage();
+  if(page==='dss'){if(!window._dssReady){dssInit();window._dssReady=true;}}
+}
+function toggleTheme(){
+  const html=document.documentElement;
+  const dark=html.getAttribute('data-theme')=='dark';
+  html.setAttribute('data-theme',dark?'light':'dark');
+  document.getElementById('theme-btn').textContent=dark?'☀️':'🌙';
+  setTimeout(()=>initOverviewCharts(),80);
+}
+const C={primary:'#ef5350',accent:'#FF8F00',pos:'#27AE60',neu:'#F39C12',neg:'#E74C3C'};
+const FONT="'Times New Roman',Times,serif";
+const avatarColors=['#B71C1C','#1565C0','#2E7D32','#6A1B9A','#E65100','#00695C'];
+function initials(n){return n.split(' ').slice(-2).map(w=>w[0]?w[0].toUpperCase():'').join('');}
+function avatarBg(n){let h=0;for(let i=0;i<n.length;i++)h=n.charCodeAt(i)+((h<<5)-h);return avatarColors[Math.abs(h)%avatarColors.length];}
+function stars(n){return'★'.repeat(n)+'☆'.repeat(5-n);}
+function fmtDate(d){
+  const parsed=new Date(d);
+  if(isNaN(parsed))return d;
+  return parsed.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function sentBadge(s){
+  const cls={positive:'sb-positive',neutral:'sb-neutral',negative:'sb-negative'}[s];
+  const lbl={positive:'Positive',neutral:'Neutral',negative:'Negative'}[s];
+  return '<span class="sent-badge '+cls+'">'+lbl+'</span>';
+}
+function reviewCardHTML(r){
+  return '<div class="review-card">'
+    +'<div class="review-avatar" style="background:'+avatarBg(r.reviewer)+'">'+initials(r.reviewer)+'</div>'
+    +'<div class="review-content">'
+    +'<div class="review-meta">'
+    +'<span class="review-name">'+r.reviewer+'</span>'
+    +'<span class="review-branch">'+r.branch+'</span>'
+    +'<span class="stars">'+stars(r.rating)+'</span>'
+    +sentBadge(r.sentiment)
+    +'<span class="src-tag">'+(r.source==='foody'?'Foody.vn':'Google Maps')+'</span>'
+    +'</div>'
+    +'<div class="review-text">'+(r.text||'(Khong co noi dung)')+'</div>'
+    +'<div class="review-date">'+fmtDate(r.date)+' - Score: '+r.score.toFixed(3)+'</div>'
+    +'</div></div>';
+}
+function D(){
+  const dark=document.documentElement.getAttribute('data-theme')=='dark';
+  return{
+    chart:{background:'transparent',fontFamily:FONT,toolbar:{show:false},animations:{enabled:true,speed:650}},
+    theme:{mode:dark?'dark':'light'},
+    grid:{borderColor:dark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.07)',strokeDashArray:3},
+    tooltip:{theme:dark?'dark':'light',style:{fontSize:'15px',fontFamily:FONT}},
+    xaxis:{labels:{style:{fontSize:'13px',fontFamily:FONT}},title:{style:{fontSize:'13px',fontFamily:FONT}}},
+    yaxis:{labels:{style:{fontSize:'13px',fontFamily:FONT}},title:{style:{fontSize:'13px',fontFamily:FONT}}},
+    legend:{fontSize:'13px',fontFamily:FONT},
+    dataLabels:{style:{fontSize:'12px',fontFamily:FONT}},
+  };
+}
+let ovC={};
+function applyOvFilter(){
+  const city=document.getElementById('ov-city').value;
+  const src=document.getElementById('ov-src').value;
+  const data=REVIEWS.filter(r=>(city==='all'||r.city===city)&&(src==='all'||r.source===src));
+  document.getElementById('kpi-total').textContent=data.length.toLocaleString('vi-VN');
+  document.getElementById('kpi-branch').textContent=new Set(data.map(r=>r.branch)).size;
+  document.getElementById('kpi-city').textContent=new Set(data.map(r=>r.city)).size;
+  const avg=data.length?data.reduce((s,r)=>s+r.rating,0)/data.length:0;
+  document.getElementById('kpi-rating').textContent=avg.toFixed(2);
+  const posP=data.length?(data.filter(r=>r.sentiment==='positive').length/data.length*100):0;
+  document.getElementById('kpi-pos').textContent=posP.toFixed(1)+'%';
+  if(ovC.ratingDist)ovC.ratingDist.updateSeries([{data:[1,2,3,4,5].map(s=>data.filter(r=>r.rating===s).length)}]);
+  if(ovC.sentPie)ovC.sentPie.updateSeries([
+    data.filter(r=>r.sentiment==='positive').length,
+    data.filter(r=>r.sentiment==='neutral').length,
+    data.filter(r=>r.sentiment==='negative').length,
+  ]);
+}
+function initOverviewCharts(){
+  Object.values(ovC).forEach(c=>{if(c&&c.destroy)c.destroy();});ovC={};
+  document.getElementById('kpi-total').textContent=DATA_STATS.totalReviews.toLocaleString('vi-VN');
+  document.getElementById('kpi-branch').textContent=DATA_STATS.totalBranches;
+  document.getElementById('kpi-city').textContent=DATA_STATS.totalCities;
+  document.getElementById('kpi-rating').textContent=DATA_STATS.avgRating.toFixed(2);
+  document.getElementById('kpi-pos').textContent=DATA_STATS.positiveRate.toFixed(1)+'%';
+  document.getElementById('ov-total-label').textContent=DATA_STATS.totalReviews.toLocaleString('vi-VN')+' reviews tu '+DATA_STATS.totalBranches+' chi nhanh';
+  const d=D();
+  const ratingDist=[1,2,3,4,5].map(s=>REVIEWS.filter(r=>r.rating===s).length);
+  ovC.ratingDist=new ApexCharts(document.getElementById('c-rating-dist'),Object.assign({},d,{
+    chart:Object.assign({},d.chart,{type:'bar',height:270}),
+    series:[{name:'Reviews',data:ratingDist}],
+    xaxis:{categories:['1★','2★','3★','4★','5★'],labels:{style:{fontSize:'14px',fontFamily:FONT}}},
+    colors:[C.primary],plotOptions:{bar:{borderRadius:6,columnWidth:'55%'}},
+    dataLabels:{enabled:true,style:{fontSize:'13px',fontFamily:FONT}},
+  }));
+  ovC.ratingDist.render();
+  const pos=REVIEWS.filter(r=>r.sentiment==='positive').length;
+  const neu=REVIEWS.filter(r=>r.sentiment==='neutral').length;
+  const neg=REVIEWS.filter(r=>r.sentiment==='negative').length;
+  ovC.sentPie=new ApexCharts(document.getElementById('c-sent-pie'),Object.assign({},d,{
+    chart:Object.assign({},d.chart,{type:'donut',height:270}),
+    series:[pos,neu,neg],labels:['Positive','Neutral','Negative'],
+    colors:[C.pos,C.neu,C.neg],plotOptions:{pie:{donut:{size:'60%'}}},
+    legend:{position:'bottom',fontSize:'14px',fontFamily:FONT},
+    dataLabels:{formatter:function(v){return v.toFixed(1)+'%';},style:{fontSize:'13px',fontFamily:FONT}},
+  }));
+  ovC.sentPie.render();
+  const cities=DATA_STATS.cities;
+  const cityData=cities.map(c=>REVIEWS.filter(r=>r.city===c).length);
+  ovC.cityBar=new ApexCharts(document.getElementById('c-city-bar'),Object.assign({},d,{
+    chart:Object.assign({},d.chart,{type:'bar',height:280}),
+    series:[{name:'Reviews',data:cityData}],
+    xaxis:{categories:cities,labels:{style:{fontSize:'13px',fontFamily:FONT}}},
+    colors:[C.primary],plotOptions:{bar:{borderRadius:6,columnWidth:'50%',distributed:true}},
+    dataLabels:{enabled:true,style:{fontSize:'13px',fontFamily:FONT}},
+    legend:{show:false},
+  }));
+  ovC.cityBar.render();
+  const foody=REVIEWS.filter(r=>r.source==='foody');
+  const gmaps=REVIEWS.filter(r=>r.source==='gmaps');
+  const srcRatings=[
+    foody.length?+(foody.reduce((s,r)=>s+r.rating,0)/foody.length).toFixed(2):0,
+    gmaps.length?+(gmaps.reduce((s,r)=>s+r.rating,0)/gmaps.length).toFixed(2):0,
+  ];
+  ovC.srcRating=new ApexCharts(document.getElementById('c-src-rating'),Object.assign({},d,{
+    chart:Object.assign({},d.chart,{type:'bar',height:230}),
+    series:[{name:'Avg Rating',data:srcRatings}],
+    xaxis:{categories:['Foody.vn','Google Maps'],labels:{style:{fontSize:'14px',fontFamily:FONT}}},
+    colors:[C.primary,'#4285F4'],plotOptions:{bar:{borderRadius:8,columnWidth:'45%',distributed:true}},
+    dataLabels:{enabled:true,formatter:function(v){return v.toFixed(2)+' ★';},style:{fontSize:'13px',fontFamily:FONT}},
+    legend:{show:false},yaxis:{max:5,min:0,labels:{style:{fontSize:'14px',fontFamily:FONT}}},
+  }));
+  ovC.srcRating.render();
+  ovC.srcCount=new ApexCharts(document.getElementById('c-src-count'),Object.assign({},d,{
+    chart:Object.assign({},d.chart,{type:'bar',height:230}),
+    series:[{name:'Reviews',data:[foody.length,gmaps.length]}],
+    xaxis:{categories:['Foody.vn','Google Maps'],labels:{style:{fontSize:'14px',fontFamily:FONT}}},
+    colors:['#FF8F00','#34A853'],plotOptions:{bar:{borderRadius:8,columnWidth:'45%',distributed:true}},
+    dataLabels:{enabled:true,style:{fontSize:'13px',fontFamily:FONT}},legend:{show:false},
+  }));
+  ovC.srcCount.render();
+}
+let bC={};
+function updateBranchPage(){
+  const idx=+(document.getElementById('branch-sel')?document.getElementById('branch-sel').value:0);
+  const meta=BRANCHES_META[idx];
+  if(!meta)return;
+  document.getElementById('b-addr').textContent=' '+meta.address+' - '+meta.city;
+  const data=REVIEWS.filter(r=>r.branch===meta.name);
+  document.getElementById('b-total').textContent=data.length;
+  document.getElementById('b-avg').textContent=data.length?(data.reduce((s,r)=>s+r.rating,0)/data.length).toFixed(2):'—';
+  document.getElementById('b-pos').textContent=data.length?(data.filter(r=>r.sentiment==='positive').length/data.length*100).toFixed(1)+'%':'—';
+  document.getElementById('b-neg').textContent=data.length?(data.filter(r=>r.sentiment==='negative').length/data.length*100).toFixed(1)+'%':'—';
+  Object.values(bC).forEach(c=>{if(c&&c.destroy)c.destroy();});bC={};
+  const d=D();
+  bC.rating=new ApexCharts(document.getElementById('c-b-rating'),Object.assign({},d,{
+    chart:Object.assign({},d.chart,{type:'bar',height:230}),
+    series:[{name:'Reviews',data:[1,2,3,4,5].map(s=>data.filter(r=>r.rating===s).length)}],
+    xaxis:{categories:['1★','2★','3★','4★','5★'],labels:{style:{fontSize:'14px',fontFamily:FONT}}},
+    colors:[C.primary],plotOptions:{bar:{borderRadius:6,columnWidth:'55%'}},
+    dataLabels:{enabled:true,style:{fontSize:'13px',fontFamily:FONT}},
+  }));
+  bC.rating.render();
+  const bp=data.filter(r=>r.sentiment==='positive').length;
+  const bn=data.filter(r=>r.sentiment==='neutral').length;
+  const bng=data.filter(r=>r.sentiment==='negative').length;
+  bC.sent=new ApexCharts(document.getElementById('c-b-sent'),Object.assign({},d,{
+    chart:Object.assign({},d.chart,{type:'donut',height:230}),
+    series:[bp,bn,bng],labels:['Positive','Neutral','Negative'],
+    colors:[C.pos,C.neu,C.neg],plotOptions:{pie:{donut:{size:'60%'}}},
+    legend:{position:'bottom',fontSize:'14px',fontFamily:FONT},
+    dataLabels:{formatter:function(v){return v.toFixed(1)+'%';},style:{fontSize:'13px',fontFamily:FONT}},
+  }));
+  bC.sent.render();
+  renderBranchReviews(data);
+}
+function filterBR(sent,btn){
+  document.querySelectorAll('[onclick^="filterBR"]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const idx=+(document.getElementById('branch-sel').value);
+  let data=REVIEWS.filter(r=>r.branch===BRANCHES_META[idx].name);
+  if(sent!=='all')data=data.filter(r=>r.sentiment===sent);
+  renderBranchReviews(data);
+}
+function renderBranchReviews(data){
+  const el=document.getElementById('b-review-list');
+  const show=data.slice(0,50);
+  el.innerHTML=show.length?show.map(reviewCardHTML).join(''):'<p style="padding:20px;text-align:center;color:var(--text-3);font-family:var(--TNR)">Khong co review.</p>';
+}
+let sC={};
+function renderSentimentPage(){
+  const cities=DATA_STATS.cities;
+  document.getElementById('heatmap-body').innerHTML=cities.map(function(city){
+    const dd=REVIEWS.filter(r=>r.city===city),t=dd.length;
+    if(!t)return'';
+    const po=(dd.filter(r=>r.sentiment==='positive').length/t*100).toFixed(1);
+    const ne=(dd.filter(r=>r.sentiment==='neutral').length/t*100).toFixed(1);
+    const na=(dd.filter(r=>r.sentiment==='negative').length/t*100).toFixed(1);
+    return'<tr><td>'+city+'</td>'
+      +'<td style="background:rgba(39,174,96,'+(po/100*.5+.1)+');font-weight:600">'+po+'%</td>'
+      +'<td style="background:rgba(243,156,18,'+(ne/100*.5+.1)+');font-weight:600">'+ne+'%</td>'
+      +'<td style="background:rgba(231,76,60,'+(na/100*.5+.1)+');font-weight:600">'+na+'%</td></tr>';
+  }).join('');
+  Object.values(sC).forEach(c=>{if(c&&c.destroy)c.destroy();});sC={};
+  const d=D();
+  const sample=REVIEWS.filter(function(_,i){return i%6===0;});
+  sC.scatter=new ApexCharts(document.getElementById('c-scatter'),Object.assign({},d,{
+    chart:Object.assign({},d.chart,{type:'scatter',height:270}),
+    series:[
+      {name:'Positive',data:sample.filter(r=>r.sentiment==='positive').map(r=>({x:r.rating,y:r.score}))},
+      {name:'Neutral', data:sample.filter(r=>r.sentiment==='neutral').map(r=>({x:r.rating,y:r.score}))},
+      {name:'Negative',data:sample.filter(r=>r.sentiment==='negative').map(r=>({x:r.rating,y:r.score}))},
+    ],
+    colors:[C.pos,C.neu,C.neg],
+    xaxis:{title:{text:'Rating'},min:.5,max:5.5,tickAmount:5,labels:{style:{fontSize:'13px',fontFamily:FONT}}},
+    yaxis:{title:{text:'Score'},min:0,max:1.05,labels:{style:{fontSize:'13px',fontFamily:FONT}}},
+    markers:{size:5},legend:{fontSize:'13px',fontFamily:FONT},
+  }));
+  sC.scatter.render();
+  const top20=RANKING.slice(0,20);
+  const bNames=top20.map(b=>b.branch.replace('Highlands Coffee ',''));
+  sC.brSent=new ApexCharts(document.getElementById('c-branch-sent'),Object.assign({},d,{
+    chart:Object.assign({},d.chart,{type:'bar',height:420,stacked:true,stackType:'100%'}),
+    series:[
+      {name:'Positive',data:top20.map(b=>+(b.pos*100).toFixed(1))},
+      {name:'Neutral', data:top20.map(b=>+(b.neu*100).toFixed(1))},
+      {name:'Negative',data:top20.map(b=>+(b.neg*100).toFixed(1))},
+    ],
+    xaxis:{categories:bNames,labels:{style:{fontSize:'11px',fontFamily:FONT}}},
+    colors:[C.pos,C.neu,C.neg],plotOptions:{bar:{borderRadius:2,horizontal:true}},
+    dataLabels:{formatter:function(v){return v.toFixed(0)+'%';},style:{fontSize:'11px',fontFamily:FONT}},
+    legend:{position:'top',fontSize:'13px',fontFamily:FONT},
+    yaxis:{labels:{style:{fontSize:'11px',fontFamily:FONT}}},
+  }));
+  sC.brSent.render();
+  ['positive','neutral','negative'].forEach(function(s){
+    document.getElementById('sr-'+s).innerHTML=
+      REVIEWS.filter(r=>r.sentiment===s).slice(0,5).map(reviewCardHTML).join('');
+  });
+}
+function switchSentTab(s,btn){
+  document.querySelectorAll('#page-sentiment .tabs-bar .tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#page-sentiment .tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('st-'+s).classList.add('active');
+}
+let rC={};
+function applyRankFilter(){
+  const city=document.getElementById('rk-city').value;
+  const data=city==='all'?RANKING:RANKING.filter(r=>r.city===city);
+  renderPodium(data);renderRankingTable(data);renderRankingCharts(data);
+}
+function renderRankingPage(){
+  renderPodium(RANKING);renderRankingTable(RANKING);renderRankingCharts(RANKING);
+}
+function renderPodium(data){
+  const top3=data.slice(0,3);
+  const medals=['🥇','🥈','🥉'];
+  const pbClass=['pb-1','pb-2','pb-3'];
+  const cardClass=['podium-card podium-card-1','podium-card','podium-card'];
+  const scoreClass=['podium-score podium-score-1','podium-score','podium-score'];
+  const order=[1,0,2];
+  document.getElementById('podium-wrap').innerHTML=order.map(function(i){
+    const r=top3[i];if(!r)return'';
+    return'<div class="podium-item">'
+      +'<div class="'+cardClass[i]+'">'
+      +'<div class="podium-medal">'+medals[i]+'</div>'
+      +'<div class="podium-name">'+r.branch+'</div>'
+      +'<div class="podium-city">'+r.city+'</div>'
+      +'<div class="'+scoreClass[i]+'">'+r.score.toFixed(3)+'</div>'
+      +'<div class="podium-meta">★ '+r.avg.toFixed(2)+' | '+r.reviews+' reviews</div>'
+      +'</div>'
+      +'<div class="podium-bar '+pbClass[i]+'"></div>'
+      +'</div>';
+  }).join('');
+}
+function renderRankingTable(data){
+  document.getElementById('rk-tbody').innerHTML=data.map(function(r){
+    return'<tr>'
+      +'<td class="t-rank">'+r.rank+'</td>'
+      +'<td class="t-name">'+r.branch+'</td>'
+      +'<td>'+r.city+'</td>'
+      +'<td>'+r.reviews+'</td>'
+      +'<td>'+r.avg.toFixed(2)+' ★</td>'
+      +'<td>'+r.bayes.toFixed(3)+'</td>'
+      +'<td style="color:'+C.pos+'">'+(r.pos*100).toFixed(1)+'%</td>'
+      +'<td style="color:'+C.neg+'">'+(r.neg*100).toFixed(1)+'%</td>'
+      +'<td><span class="prog-bar"><span class="prog-fill" style="width:'+(r.score*100)+'%"></span></span>'+r.score.toFixed(3)+'</td>'
+      +'</tr>';
+  }).join('');
+}
+function renderRankingCharts(data){
+  Object.values(rC).forEach(c=>{if(c&&c.destroy)c.destroy();});rC={};
+  const d=D();
+  const top20=data.slice(0,20).reverse();
+  rC.score=new ApexCharts(document.getElementById('c-score-bar'),Object.assign({},d,{
+    chart:Object.assign({},d.chart,{type:'bar',height:Math.max(300,top20.length*38)}),
+    series:[{name:'Score',data:top20.map(r=>r.score)}],
+    xaxis:{categories:top20.map(r=>r.branch.replace('Highlands Coffee ','')),labels:{style:{fontSize:'11px',fontFamily:FONT}}},
+    colors:[C.accent],plotOptions:{bar:{borderRadius:4,horizontal:true}},
+    dataLabels:{enabled:true,formatter:function(v){return v.toFixed(3);},style:{fontSize:'11px',fontFamily:FONT}},
+    yaxis:{labels:{style:{fontSize:'11px',fontFamily:FONT}}},
+  }));
+  rC.score.render();
+  const top3=data.slice(0,3);
+  rC.radar=new ApexCharts(document.getElementById('c-radar'),Object.assign({},d,{
+    chart:Object.assign({},d.chart,{type:'radar',height:290}),
+    series:top3.map(r=>({name:r.branch.replace('Highlands Coffee ',''),data:[r.n_bayesian,r.n_positive,r.n_popular,r.n_recency]})),
+    xaxis:{categories:['Rating','Sentiment+','Pho bien','Gan day'],labels:{style:{fontSize:'13px',fontFamily:FONT}}},
+    colors:[C.accent,C.primary,C.pos],stroke:{width:2},fill:{opacity:.15},markers:{size:4},
+    yaxis:{min:0,max:1,show:false},legend:{position:'bottom',fontSize:'13px',fontFamily:FONT},
+    plotOptions:{radar:{polygons:{strokeColors:'rgba(0,0,0,0.07)',connectorColors:'rgba(0,0,0,0.07)'}}},
+  }));
+  rC.radar.render();
+}
+function updateExportPreview(){
+  const city=document.getElementById('exp-city').value;
+  const src=document.getElementById('exp-src').value;
+  const sent=document.getElementById('exp-sent').value;
+  const data=REVIEWS.filter(r=>(city==='all'||r.city===city)&&(src==='all'||r.source===src)&&(sent==='all'||r.sentiment===sent));
+  document.getElementById('exp-count').innerHTML='Du lieu sau loc: <strong>'+data.length.toLocaleString('vi-VN')+'</strong> reviews';
+  const preview=data.slice(0,50);
+  const cols=['branch','reviewer','rating','sentiment','score','date','source','city'];
+  document.getElementById('exp-preview').innerHTML=
+    '<div style="overflow-x:auto"><table class="data-table">'
+    +'<thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead>'
+    +'<tbody>'+preview.map(r=>'<tr>'+cols.map(c=>'<td>'+(r[c]!=null?r[c]:'')+'</td>').join('')+'</tr>').join('')+'</tbody>'
+    +'</table></div>';
+}
+function toCSV(arr){
+  if(!arr.length)return'';
+  const keys=Object.keys(arr[0]);
+  return[keys.join(','),...arr.map(r=>keys.map(k=>'"'+(r[k]!=null?r[k]:'').toString().replace(/"/g,'""')+'"').join(','))].join('\n');
+}
+function downloadCSV(type){
+  const city=document.getElementById('exp-city').value;
+  const src=document.getElementById('exp-src').value;
+  const sent=document.getElementById('exp-sent').value;
+  let csv='',filename='';
+  if(type==='reviews'||type==='all'){
+    const data=REVIEWS.filter(r=>(city==='all'||r.city===city)&&(src==='all'||r.source===src)&&(sent==='all'||r.sentiment===sent));
+    csv=toCSV(data);filename='highlands_reviews.csv';
+  }
+  if(type==='ranking'){csv=toCSV(RANKING);filename='highlands_ranking.csv';}
+  if(type==='all'){csv=toCSV(REVIEWS)+'\n\n'+toCSV(RANKING);filename='highlands_all.csv';}
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+}
+function switchAdminTab(tab,btn){
+  document.querySelectorAll('.admin-tabs .tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#admin-content .tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('at-'+tab).classList.add('active');
+  if(tab==='data')renderAdminCharts();
+}
+function renderUserTable(){
+  document.getElementById('user-tbody').innerHTML=allUsers().map(u=>'<tr>'
+    +'<td><strong>'+u.username+'</strong></td><td>'+u.full_name+'</td><td>'+u.email+'</td>'
+    +'<td><span class="role-pill rp-'+u.role+'">'+u.role+'</span></td>'
+    +'</tr>').join('');
+}
+function addUser(){
+  const user=document.getElementById('nu-user').value.trim();
+  const name=document.getElementById('nu-name').value.trim();
+  const pass=document.getElementById('nu-pass').value.trim();
+  const email=document.getElementById('nu-email').value.trim();
+  const role=document.getElementById('nu-role').value;
+  const msg=document.getElementById('add-user-msg');
+  if(!user||!pass){msg.style.color='var(--negative)';msg.textContent='Username va mat khau khong duoc de trong.';return;}
+  if(allUsers().find(u=>u.username===user)){msg.style.color='var(--negative)';msg.textContent='Username da ton tai.';return;}
+  runtimeUsers.push({username:user,password:pass,role:role,full_name:name||user,email:email||''});
+  localStorage.setItem('hc_users',JSON.stringify(runtimeUsers));
+  renderUserTable();
+  msg.style.color='var(--positive)';msg.textContent='Da them user "'+user+'" voi role '+role+'.';
+  ['nu-user','nu-name','nu-pass','nu-email'].forEach(id=>{document.getElementById(id).value='';});
+}
+let aC={};
+function renderAdminCharts(){
+  Object.values(aC).forEach(c=>{if(c&&c.destroy)c.destroy();});aC={};
+  document.getElementById('adm-total').textContent=DATA_STATS.totalReviews.toLocaleString('vi-VN');
+  document.getElementById('adm-branch').textContent=DATA_STATS.totalBranches;
+  document.getElementById('adm-city').textContent=DATA_STATS.totalCities;
+  const d=D();
+  const cities=DATA_STATS.cities;
+  const cityCnt=cities.map(c=>REVIEWS.filter(r=>r.city===c).length);
+  aC.city=new ApexCharts(document.getElementById('c-admin-city'),Object.assign({},d,{
+    chart:Object.assign({},d.chart,{type:'bar',height:220}),
+    series:[{name:'Reviews',data:cityCnt}],
+    xaxis:{categories:cities,labels:{style:{fontSize:'12px',fontFamily:FONT}}},
+    colors:[C.primary],plotOptions:{bar:{borderRadius:6,columnWidth:'50%',distributed:true}},
+    dataLabels:{enabled:true,style:{fontSize:'12px',fontFamily:FONT}},legend:{show:false},
+  }));
+  aC.city.render();
+  aC.src=new ApexCharts(document.getElementById('c-admin-src'),Object.assign({},d,{
+    chart:Object.assign({},d.chart,{type:'donut',height:220}),
+    series:[REVIEWS.filter(r=>r.source==='foody').length,REVIEWS.filter(r=>r.source==='gmaps').length],
+    labels:['Foody.vn','Google Maps'],colors:[C.accent,'#4285F4'],
+    legend:{position:'bottom',fontSize:'13px',fontFamily:FONT},
+    dataLabels:{formatter:function(v){return v.toFixed(1)+'%';},style:{fontSize:'12px',fontFamily:FONT}},
+  }));
+  aC.src.render();
+}
+
+// ─────────────────────────────────────────────
+// DSS — SHARED UTILS
+// ─────────────────────────────────────────────
+const DSS_NEG_THRESHOLD=0.40,DSS_DROP_THRESHOLD=0.5;
+let _dssAlerts=[];
+function dssGetBranches(){const s=new Set();REVIEWS.forEach(r=>s.add(r.branch));return[...s].filter(Boolean).sort();}
+function dssMetrics(branch){
+  const rv=REVIEWS.filter(r=>r.branch===branch);
+  if(!rv.length)return null;
+  const total=rv.length;
+  let pos=0,neg=0,neu=0,rSum=0;
+  rv.forEach(r=>{
+    const s=(r.sentiment||'').toLowerCase();
+    if(s==='positive')pos++;else if(s==='negative')neg++;else neu++;
+    rSum+=r.rating||0;
+  });
+  const half=Math.max(1,Math.floor(total*0.3));
+  const recent=rv.slice(-half),old=rv.slice(0,half);
+  const avgR=arr=>arr.reduce((s,x)=>s+(x.rating||0),0)/(arr.length||1);
+  return{branch,total,pos,neg,neu,posRate:pos/total,negRate:neg/total,avgRating:rSum/total,avgRecent:avgR(recent),avgOld:avgR(old),drop:avgR(old)-avgR(recent),reviews:rv};
+}
+
+// ─────────────────────────────────────────────
+// MODULE 1 — ALERT SYSTEM
+// ─────────────────────────────────────────────
+function dssComputeAlerts(){
+  _dssAlerts=[];
+  dssGetBranches().forEach(b=>{
+    const m=dssMetrics(b);if(!m)return;
+    const flags=[];
+    if(m.negRate>DSS_NEG_THRESHOLD)flags.push({icon:'⚠️',label:'Negative rate cao',detail:(m.negRate*100).toFixed(1)+'% (ngưỡng: 40%)',type:'HIGH_NEG'});
+    if(m.drop>=DSS_DROP_THRESHOLD&&m.avgOld>0)flags.push({icon:'📉',label:'Rating giảm đột ngột',detail:'Giảm '+m.drop.toFixed(2)+' sao ('+m.avgOld.toFixed(2)+' → '+m.avgRecent.toFixed(2)+')',type:'DROP'});
+    if(m.total<10)flags.push({icon:'📊',label:'Dữ liệu thưa',detail:'Chỉ có '+m.total+' reviews',type:'LOW'});
+    if(!flags.length)return;
+    const sev=flags.filter(f=>f.type!=='LOW').length>=2?'critical':'warning';
+    _dssAlerts.push({branch:b,flags,sev,m});
+  });
+  _dssAlerts.sort((a,b)=>a.sev==='critical'&&b.sev!=='critical'?-1:1);
+}
+function dssKpi(val,label,color){
+  return'<div class="kpi-card"><div class="kpi-value" style="color:'+color+'">'+val+'</div><div class="kpi-label">'+label+'</div></div>';
+}
+function dssRenderAlerts(){
+  dssComputeAlerts();
+  const critical=_dssAlerts.filter(a=>a.sev==='critical').length;
+  const warning=_dssAlerts.filter(a=>a.sev==='warning').length;
+  const ok=dssGetBranches().length-_dssAlerts.length;
+  document.getElementById('dss-alert-summary').innerHTML=
+    dssKpi('🔴 '+critical,'Chi nhánh Critical','var(--negative)')+
+    dssKpi('🟡 '+warning,'Chi nhánh Warning','var(--neutral)')+
+    dssKpi('✅ '+ok,'Chi nhánh Ổn định','var(--positive)')+
+    dssKpi(_dssAlerts.length,'Tổng cảnh báo','var(--primary)');
+  dssAlertFilter(document.getElementById('alert-filter')?.value||'all');
+}
+function dssAlertFilter(type){
+  const list=type==='all'?_dssAlerts:_dssAlerts.filter(a=>a.sev===type);
+  const el=document.getElementById('dss-alert-list');
+  if(!list.length){el.innerHTML='<div class="info-box">✅ Không có cảnh báo nào phù hợp với bộ lọc.</div>';return;}
+  el.innerHTML=list.map(a=>{
+    const isCrit=a.sev==='critical';
+    const border=isCrit?'var(--negative)':'var(--neutral)';
+    const bg=isCrit?'rgba(231,76,60,.07)':'rgba(243,156,18,.07)';
+    return'<div class="chart-card-full" style="margin-bottom:12px;border-left:4px solid '+border+';background:'+bg+'">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'+
+        '<span style="font-weight:700;font-size:1rem;color:var(--text-1);font-family:var(--TNR)">'+a.branch+'</span>'+
+        '<span style="font-size:.82rem;font-weight:700;color:'+border+'">'+(isCrit?'🔴 CRITICAL':'🟡 WARNING')+'</span>'+
+      '</div>'+
+      a.flags.map(f=>'<div style="display:flex;gap:8px;margin-bottom:6px;font-size:.9rem">'+
+        '<span>'+f.icon+'</span>'+
+        '<div><strong style="color:var(--text-1)">'+f.label+'</strong><br><span style="color:var(--text-3)">'+f.detail+'</span></div>'+
+      '</div>').join('')+
+      '<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;font-size:.82rem;color:var(--text-3)">'+
+        '<span>📊 '+a.m.total+' reviews</span>'+
+        '<span>⭐ '+a.m.avgRating.toFixed(2)+'</span>'+
+        '<span>😊 '+(a.m.posRate*100).toFixed(1)+'% pos</span>'+
+        '<span>😡 '+(a.m.negRate*100).toFixed(1)+'% neg</span>'+
+      '</div>'+
+      '<div style="display:flex;gap:8px;margin-top:12px">'+
+        '<button class="tab-btn" style="padding:5px 12px;font-size:.82rem" onclick="dssAlertToInsight(this.dataset.b)" data-b="'+a.branch.replace(/"/g,'&quot;')+'">🤖 AI Phân tích</button>'+
+        '<button class="tab-btn" style="padding:5px 12px;font-size:.82rem" onclick="dssAlertToSim(this.dataset.b)" data-b="'+a.branch.replace(/"/g,'&quot;')+'">🔮 Mô phỏng</button>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+function dssExportAlerts(){
+  if(!_dssAlerts.length){alert('Không có cảnh báo.');return;}
+  const rows=[['Chi nhánh','Severity','Flags','Negative%','Avg Rating','Rating Drop']];
+  _dssAlerts.forEach(a=>rows.push([a.branch,a.sev,a.flags.map(f=>f.label).join(' | '),(a.m.negRate*100).toFixed(1)+'%',a.m.avgRating.toFixed(2),a.m.drop.toFixed(2)]));
+  const csv=rows.map(r=>r.map(c=>'"'+c+'"').join(',')).join('\n');
+  const bl=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='alerts_highlands.csv';a.click();
+}
+function dssAlertToInsight(branch){
+  switchDssTab('insight',document.getElementById('dss-tab-insight'));
+  setTimeout(function(){
+    var sel=document.getElementById('insight-branch');
+    if(sel)sel.value=branch;
+    document.getElementById('insight-type').value='action';
+    dssRunInsight(branch,'action');
+  },100);
+}
+function dssAlertToSim(branch){
+  switchDssTab('whatsif',document.getElementById('dss-tab-whatsif'));
+  setTimeout(function(){
+    var sel=document.getElementById('sim-branch');
+    if(sel)sel.value=branch;
+    dssSimUpdateStats();
+  },100);
+}
+
+// ─────────────────────────────────────────────
+// API KEY HELPERS
+// ─────────────────────────────────────────────
+function dssApiKeySave(val){
+  // Lưu vào sessionStorage (xóa khi đóng tab, không persist)
+  try{sessionStorage.setItem('hc_apikey', val);}catch(e){}
+}
+function dssApiKeyToggle(){
+  var inp=document.getElementById('insight-apikey');
+  if(!inp)return;
+  inp.type=inp.type==='password'?'text':'password';
+}
+function dssGetApiKey(){
+  // Ưu tiên: input trên UI > sessionStorage > window global
+  var fromInput=(document.getElementById('insight-apikey')||{}).value||'';
+  if(fromInput.trim())return fromInput.trim();
+  try{var fromSession=sessionStorage.getItem('hc_apikey')||'';if(fromSession)return fromSession;}catch(e){}
+  return window.ANTHROPIC_API_KEY||'';
+}
+// Restore key từ sessionStorage khi init
+function dssRestoreApiKey(){
+  try{
+    var saved=sessionStorage.getItem('hc_apikey')||'';
+    var inp=document.getElementById('insight-apikey');
+    if(saved&&inp)inp.value=saved;
+  }catch(e){}
+}
+var _insightLast='';
+async function dssRunInsight(branchOverride,typeOverride){
+  var branch=branchOverride||document.getElementById('insight-branch').value;
+  var type=typeOverride||document.getElementById('insight-type').value;
+  var limit=parseInt(document.getElementById('insight-limit').value)||50;
+  var out=document.getElementById('insight-output');
+  var btn=document.getElementById('insight-run-btn');
+  var apiKey=dssGetApiKey();
+  if(!apiKey){
+    out.innerHTML='<div class="info-box" style="border-left:3px solid var(--negative)">'+
+      '<strong style="color:var(--negative)">⚠️ Chưa có API Key</strong><br>'+
+      'Nhập Anthropic API Key vào ô <strong>🔑 Anthropic API Key</strong> phía trên, sau đó thử lại.<br>'+
+      '<small style="color:var(--text-3)">Key bắt đầu bằng <code>sk-ant-api03-...</code> — lấy tại <a href="https://console.anthropic.com/keys" target="_blank" style="color:var(--primary)">console.anthropic.com/keys</a></small>'+
+    '</div>';
+    return;
+  }
+  var reviews=branch?REVIEWS.filter(function(r){return r.branch===branch;}):REVIEWS;
+  reviews=reviews.slice(-Math.min(limit,reviews.length));
+  if(!reviews.length){out.innerHTML='<div class="info-box" style="color:var(--negative)">Không có dữ liệu review.</div>';return;}
+  var m=branch?dssMetrics(branch):null;
+  var statsBlock=m?
+    'Chi nhánh: '+m.branch+' | Tổng: '+m.total+' reviews | Negative: '+(m.negRate*100).toFixed(1)+'% | Positive: '+(m.posRate*100).toFixed(1)+'% | Avg rating: '+m.avgRating.toFixed(2)+'/5 | Trend: '+m.avgOld.toFixed(2)+' → '+m.avgRecent.toFixed(2)
+    :'Phân tích toàn hệ thống Highlands Coffee ('+reviews.length+' reviews mẫu)';
+  var typeMap={
+    summary:'Tóm tắt tổng quan: điểm mạnh, điểm yếu chính, xu hướng nổi bật.',
+    pattern:'Xác định patterns lặp lại trong reviews, so sánh positive vs negative.',
+    action:'Đề xuất 5-7 hành động cụ thể (quick wins và dài hạn), ưu tiên theo impact.',
+    full:'Phân tích đầy đủ: tóm tắt, patterns, insights, rủi ro thương hiệu, đề xuất hành động.'
+  };
+  var sample=reviews.slice(0,60).map(function(r,i){return'['+(i+1)+'] ⭐'+r.rating+'|'+(r.sentiment||'?').toUpperCase()+'|'+(r.text||'').slice(0,150);}).join('\n');
+  out.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;padding:40px;gap:14px;color:var(--text-2)">'+
+    '<div style="width:36px;height:36px;border:3px solid var(--surface-3);border-top-color:var(--primary);border-radius:50%;animation:dssSpinK .7s linear infinite"></div>'+
+    '<p>Claude AI đang phân tích '+reviews.length+' reviews'+(branch?' của "'+branch+'"':' toàn hệ thống')+'...</p></div>';
+  if(btn)btn.disabled=true;
+  try{
+    var res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:'Bạn là chuyên gia phân tích thương hiệu cho Highlands Coffee Việt Nam. Phân tích dữ liệu reviews từ Google Maps và Foody để hỗ trợ Analyst đưa ra quyết định. Phong cách: chuyên nghiệp, súc tích, dùng bullet points, ưu tiên insights actionable. Ngôn ngữ: tiếng Việt.',
+        messages:[{role:'user',content:statsBlock+'\n\nLoại phân tích: '+(typeMap[type]||typeMap.full)+'\n\nDữ liệu '+reviews.length+' reviews (mẫu):\n'+sample+'\n\nHãy phân tích và trình bày có cấu trúc, dùng emoji để dễ đọc.'}]
+      })
+    });
+    var data=await res.json();
+    if(data.error)throw new Error(data.error.message);
+    _insightLast=data.content&&data.content.map(function(b){return b.text||'';}).join('\n')||'Không có kết quả.';
+    var html=_insightLast
+      .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+      .replace(/^#{1,3}\s+(.+)$/gm,'<div style="font-weight:700;color:var(--primary);font-size:1rem;margin:14px 0 6px;font-family:var(--TNR)">$1</div>')
+      .replace(/^[-•]\s+(.+)$/gm,'<li style="margin-bottom:4px">$1</li>')
+      .replace(/\n\n/g,'</p><p style="margin-bottom:8px">')
+      .replace(/\n/g,'<br>');
+    out.innerHTML=
+      '<div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">'+
+        '<span style="font-size:.82rem;color:var(--text-3);background:var(--surface-2);border:1px solid var(--border);padding:3px 10px;border-radius:6px">📍 '+(branch||'Toàn hệ thống')+'</span>'+
+        '<span style="font-size:.82rem;color:var(--text-3);background:var(--surface-2);border:1px solid var(--border);padding:3px 10px;border-radius:6px">📊 '+reviews.length+' reviews</span>'+
+        '<span style="font-size:.82rem;color:var(--text-3);background:var(--surface-2);border:1px solid var(--border);padding:3px 10px;border-radius:6px">🕐 '+new Date().toLocaleTimeString('vi-VN')+'</span>'+
+      '</div>'+
+      '<div style="background:var(--surface-2);border-radius:8px;padding:18px 20px;font-size:.95rem;line-height:1.75;color:var(--text-1);font-family:var(--TNR);max-height:460px;overflow-y:auto">'+
+        '<p style="margin-bottom:8px">'+html+'</p>'+
+      '</div>'+
+      '<div style="display:flex;gap:8px;margin-top:14px">'+
+        '<button class="tab-btn" style="padding:6px 14px;font-size:.85rem" onclick="navigator.clipboard.writeText(_insightLast).then(function(){alert(\'Đã copy!\');})">📋 Copy</button>'+
+        '<button class="tab-btn" style="padding:6px 14px;font-size:.85rem" onclick="dssExportInsight(\''+(branch||'all')+'\')">💾 Export TXT</button>'+
+      '</div>';
+  }catch(e){
+    out.innerHTML='<div class="info-box" style="border-left:3px solid var(--negative);color:var(--negative)">'+
+      '<strong>Lỗi Claude API:</strong> '+e.message+'<br><br>'+
+      '<small>Cần set <code>window.ANTHROPIC_API_KEY = "sk-ant-..."</code> trước khi gọi hàm này.</small></div>';
+  }finally{if(btn)btn.disabled=false;}
+}
+function dssExportInsight(branch){
+  var bl=new Blob([_insightLast],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='insight_'+branch+'_'+Date.now()+'.txt';a.click();
+}
+
+// ─────────────────────────────────────────────
+// MODULE 3 — WHAT-IF SIMULATION
+// ─────────────────────────────────────────────
+var _simLast=null;
+function dssScore(m){
+  var C=3.5,mn=10;
+  var bayes=(m.total*m.avgRating+mn*C)/(m.total+mn);
+  return bayes+(m.posRate-m.negRate)*0.5;
+}
+function dssSimUpdateStats(){
+  var branch=document.getElementById('sim-branch').value;
+  var el=document.getElementById('sim-cur-stats');
+  if(!branch){el.textContent='Chọn chi nhánh để xem thống kê hiện tại';return;}
+  var m=dssMetrics(branch);
+  if(!m){el.textContent='Không có dữ liệu';return;}
+  var all=dssGetBranches().map(dssMetrics).filter(Boolean);
+  all.sort(function(a,b){return dssScore(b)-dssScore(a);});
+  var rank=all.findIndex(function(x){return x.branch===branch;})+1;
+  el.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
+    '<div style="text-align:center"><div style="font-size:1.4rem;font-weight:700;color:var(--primary);font-family:var(--TNR)">#'+rank+'</div><div style="font-size:.78rem;color:var(--text-3)">Hạng hiện tại</div></div>'+
+    '<div style="text-align:center"><div style="font-size:1.4rem;font-weight:700;font-family:var(--TNR)">'+m.avgRating.toFixed(2)+'</div><div style="font-size:.78rem;color:var(--text-3)">Avg Rating</div></div>'+
+    '<div style="text-align:center"><div style="font-size:1.2rem;font-weight:700;color:var(--positive)">'+(m.posRate*100).toFixed(0)+'%</div><div style="font-size:.78rem;color:var(--text-3)">Positive</div></div>'+
+    '<div style="text-align:center"><div style="font-size:1.2rem;font-weight:700;color:var(--negative)">'+(m.negRate*100).toFixed(0)+'%</div><div style="font-size:.78rem;color:var(--text-3)">Negative</div></div>'+
+  '</div>';
+}
+function dssRunSim(){
+  var branch=document.getElementById('sim-branch').value;
+  if(!branch){alert('Vui lòng chọn chi nhánh.');return;}
+  var m=dssMetrics(branch);if(!m)return;
+  var posDelta=parseInt(document.getElementById('sim-pos').value)/100;
+  var negDelta=parseInt(document.getElementById('sim-neg').value)/100;
+  var ratDelta=parseInt(document.getElementById('sim-rat').value)/10;
+  var newM=Object.assign({},m,{
+    posRate:Math.min(1,m.posRate+posDelta),
+    negRate:Math.max(0,m.negRate-negDelta),
+    avgRating:Math.min(5,m.avgRating+ratDelta)
+  });
+  var all=dssGetBranches().map(dssMetrics).filter(Boolean);
+  all.sort(function(a,b){return dssScore(b)-dssScore(a);});
+  var curRank=all.findIndex(function(x){return x.branch===branch;})+1;
+  var curScore=dssScore(m),simScore=dssScore(newM);
+  var simAll=all.map(function(x){return x.branch===branch?Object.assign({},x,{_score:simScore}):x;});
+  simAll.sort(function(a,b){return(b._score||dssScore(b))-(a._score||dssScore(a));});
+  var newRank=simAll.findIndex(function(x){return x.branch===branch;})+1;
+  var rankChange=curRank-newRank;
+  _simLast={branch,m,newM,curRank,newRank,rankChange,curScore,simScore};
+  var arrow=rankChange>0?'🟢 ↑ lên '+rankChange+' hạng':rankChange<0?'🔴 ↓ xuống '+Math.abs(rankChange)+' hạng':'⚪ Không đổi';
+  var top=all.slice(0,10),topSim=simAll.slice(0,10);
+  document.getElementById('sim-output').innerHTML=
+    '<div style="font-family:var(--TNR)">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">'+
+      '<div style="font-size:1.1rem;font-weight:700">'+branch+'</div>'+
+      '<div style="font-size:1.05rem;font-weight:700;color:'+(rankChange>0?'var(--positive)':rankChange<0?'var(--negative)':'var(--text-2)')+'">'+arrow+'</div>'+
+    '</div>'+
+    '<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;margin-bottom:22px;align-items:center">'+
+      '<div style="background:var(--surface-2);border-radius:8px;padding:14px">'+
+        '<div style="font-size:.78rem;font-weight:700;color:var(--text-3);text-transform:uppercase;margin-bottom:10px">📊 Hiện tại</div>'+
+        dssSimRow('Hạng','#'+curRank)+dssSimRow('Score',curScore.toFixed(3))+dssSimRow('Positive',(m.posRate*100).toFixed(1)+'%')+dssSimRow('Negative',(m.negRate*100).toFixed(1)+'%')+dssSimRow('Rating',m.avgRating.toFixed(2))+
+      '</div>'+
+      '<div style="font-size:1.5rem;color:var(--text-3)">→</div>'+
+      '<div style="background:rgba(183,28,28,.07);border:1px solid var(--border-p);border-radius:8px;padding:14px">'+
+        '<div style="font-size:.78rem;font-weight:700;color:var(--primary);text-transform:uppercase;margin-bottom:10px">🔮 Sau mô phỏng</div>'+
+        dssSimRow('Hạng','#'+newRank,rankChange>0?'var(--positive)':rankChange<0?'var(--negative)':'')+dssSimRow('Score',simScore.toFixed(3))+dssSimRow('Positive',(newM.posRate*100).toFixed(1)+'%','var(--positive)')+dssSimRow('Negative',(newM.negRate*100).toFixed(1)+'%','var(--negative)')+dssSimRow('Rating',newM.avgRating.toFixed(2),'var(--accent)')+
+      '</div>'+
+    '</div>'+
+    '<div style="font-size:.82rem;font-weight:700;text-transform:uppercase;color:var(--text-3);margin-bottom:10px">Top 10 Ranking — Trước vs Sau</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">'+
+      '<div style="background:var(--surface-2);border-radius:8px;overflow:hidden">'+
+        '<div style="padding:7px 12px;font-size:.78rem;font-weight:700;color:var(--text-3);border-bottom:1px solid var(--border)">Hiện tại</div>'+
+        top.map(function(x,i){return'<div style="display:flex;gap:6px;padding:6px 10px;font-size:.82rem;border-bottom:1px solid var(--border);background:'+(x.branch===branch?'rgba(183,28,28,.1)':'transparent')+'">'+
+          '<span style="color:var(--text-3);width:24px">#'+(i+1)+'</span>'+
+          '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+x.branch.replace('Highlands Coffee ','')+'</span>'+
+          '<span style="color:var(--text-3)">'+dssScore(x).toFixed(2)+'</span></div>';}).join('')+
+      '</div>'+
+      '<div style="background:var(--surface-2);border-radius:8px;overflow:hidden">'+
+        '<div style="padding:7px 12px;font-size:.78rem;font-weight:700;color:var(--primary);border-bottom:1px solid var(--border)">Sau mô phỏng</div>'+
+        topSim.map(function(x,i){return'<div style="display:flex;gap:6px;padding:6px 10px;font-size:.82rem;border-bottom:1px solid var(--border);background:'+(x.branch===branch?'rgba(183,28,28,.15)':'transparent')+';font-weight:'+(x.branch===branch?'700':'400')+'">'+
+          '<span style="color:var(--text-3);width:24px">#'+(i+1)+'</span>'+
+          '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+x.branch.replace('Highlands Coffee ','')+'</span>'+
+          '<span style="color:var(--text-3)">'+((x._score||dssScore(x))).toFixed(2)+'</span></div>';}).join('')+
+      '</div>'+
+    '</div>'+
+    '<div style="display:flex;gap:8px">'+
+      '<button class="tab-btn" style="padding:6px 14px;font-size:.85rem" onclick="dssExportSim()">💾 Export kết quả</button>'+
+    '</div></div>';
+}
+function dssSimRow(label,val,color){
+  return'<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:.9rem;border-bottom:1px solid var(--border)">'+
+    '<span style="color:var(--text-2)">'+label+'</span>'+
+    '<strong style="color:'+(color||'var(--text-1)')+'">'+val+'</strong></div>';
+}
+function dssRunBatch(){
+  var branch=document.getElementById('sim-branch').value;
+  if(!branch){alert('Vui lòng chọn chi nhánh.');return;}
+  var m=dssMetrics(branch);if(!m)return;
+  var all=dssGetBranches().map(dssMetrics).filter(Boolean);
+  all.sort(function(a,b){return dssScore(b)-dssScore(a);});
+  var curRank=all.findIndex(function(x){return x.branch===branch;})+1;
+  var curScoreV=dssScore(m);
+  var scenarios=[
+    {label:'Tích cực nhẹ',pos:.05,neg:.03,rat:.2},
+    {label:'Tích cực vừa',pos:.10,neg:.05,rat:.3},
+    {label:'Tích cực mạnh',pos:.20,neg:.10,rat:.5},
+    {label:'Cải thiện tối đa',pos:.30,neg:.15,rat:.7}
+  ];
+  var rows=scenarios.map(function(sc){
+    var nm=Object.assign({},m,{posRate:Math.min(1,m.posRate+sc.pos),negRate:Math.max(0,m.negRate-sc.neg),avgRating:Math.min(5,m.avgRating+sc.rat)});
+    var ns=dssScore(nm);
+    var sa=all.map(function(x){return x.branch===branch?Object.assign({},x,{_score:ns}):x;}).sort(function(a,b){return(b._score||dssScore(b))-(a._score||dssScore(a));});
+    var nr=sa.findIndex(function(x){return x.branch===branch;})+1;
+    return Object.assign({},sc,{newRank:nr,newScore:ns,rankChange:curRank-nr});
+  });
+  document.getElementById('sim-output').innerHTML=
+    '<div style="font-family:var(--TNR)">'+
+    '<div style="font-size:1.05rem;font-weight:700;margin-bottom:16px">📊 So sánh đa kịch bản — '+branch+'</div>'+
+    '<div style="background:var(--surface-2);border-radius:8px;overflow:hidden">'+
+      '<div style="display:grid;grid-template-columns:2fr 1fr 1.2fr 1.2fr;padding:9px 14px;background:var(--surface-3);font-size:.8rem;font-weight:700;color:var(--text-3);text-transform:uppercase;border-bottom:1px solid var(--border)">'+
+        '<span>Kịch bản</span><span>Hạng mới</span><span>Thay đổi</span><span>Score</span></div>'+
+      '<div style="display:grid;grid-template-columns:2fr 1fr 1.2fr 1.2fr;padding:9px 14px;border-bottom:1px solid var(--border);font-size:.93rem;background:rgba(183,28,28,.05)">'+
+        '<span style="font-weight:700">📍 Hiện tại</span><span>#'+curRank+'</span><span>—</span><span>'+curScoreV.toFixed(3)+'</span></div>'+
+      rows.map(function(r){return'<div style="display:grid;grid-template-columns:2fr 1fr 1.2fr 1.2fr;padding:9px 14px;border-bottom:1px solid var(--border);font-size:.93rem">'+
+        '<span>'+r.label+'</span>'+
+        '<span style="font-weight:700">#'+r.newRank+'</span>'+
+        '<span style="font-weight:700;color:'+(r.rankChange>0?'var(--positive)':r.rankChange<0?'var(--negative)':'var(--text-2)')+'">'+
+          (r.rankChange>0?'↑':r.rankChange<0?'↓':'=')+' '+Math.abs(r.rankChange)+' hạng</span>'+
+        '<span>'+r.newScore.toFixed(3)+'</span></div>';}).join('')+
+    '</div></div>';
+}
+function dssExportSim(){
+  if(!_simLast)return;
+  var r=_simLast;
+  var txt='What-If Simulation — Highlands Coffee\nChi nhánh: '+r.branch+'\nThời gian: '+new Date().toLocaleString('vi-VN')+
+    '\n\n=== HIỆN TẠI ===\nHạng: #'+r.curRank+'\nScore: '+r.curScore.toFixed(3)+'\nPositive: '+(r.m.posRate*100).toFixed(1)+'%\nNegative: '+(r.m.negRate*100).toFixed(1)+'%\nRating: '+r.m.avgRating.toFixed(2)+
+    '\n\n=== SAU MÔ PHỎNG ===\nHạng: #'+r.newRank+' ('+(r.rankChange>0?'↑':'↓')+' '+Math.abs(r.rankChange)+' hạng)\nScore: '+r.simScore.toFixed(3)+'\nPositive: '+(r.newM.posRate*100).toFixed(1)+'%\nNegative: '+(r.newM.negRate*100).toFixed(1)+'%\nRating: '+r.newM.avgRating.toFixed(2)+'\n';
+  var bl=new Blob([txt],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='whatif_'+r.branch.replace(/\s/g,'_')+'_'+Date.now()+'.txt';a.click();
+}
+
+// ─────────────────────────────────────────────
+// DSS INIT & TAB SWITCH
+// ─────────────────────────────────────────────
+function switchDssTab(tab,btn){
+  ['alert','insight','whatsif'].forEach(function(t){
+    document.getElementById('dss-pane-'+t).style.display=t===tab?'block':'none';
+    document.getElementById('dss-tab-'+t).classList.toggle('active',t===tab);
+  });
+}
+function dssInit(){
+  var branches=dssGetBranches();
+  var opts='<option value="">-- Toàn hệ thống --</option>'+branches.map(function(b){return'<option value="'+b.replace(/"/g,'&quot;')+'">'+b+'</option>';}).join('');
+  var simOpts=branches.map(function(b){return'<option value="'+b.replace(/"/g,'&quot;')+'">'+b+'</option>';}).join('');
+  document.getElementById('insight-branch').innerHTML=opts;
+  document.getElementById('sim-branch').innerHTML=simOpts;
+  dssRenderAlerts();
+  dssRestoreApiKey();
+  if(!document.getElementById('dss-style')){
+    var s=document.createElement('style');
+    s.id='dss-style';
+    s.textContent='@keyframes dssSpinK{to{transform:rotate(360deg)}}';
+    document.head.appendChild(s);
+  }
+  console.log('[DSS] Initialized — '+branches.length+' chi nhánh, '+_dssAlerts.length+' cảnh báo');
+}
+
+</script>
+</body>
+</html>

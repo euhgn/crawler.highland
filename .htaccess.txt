@@ -1,0 +1,2 @@
+Header unset Content-Security-Policy
+Header always unset Content-Security-Policy
